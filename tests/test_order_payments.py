@@ -1,9 +1,10 @@
+from tabnanny import check
 import pandas as pd 
 import numpy as np 
 from pandas.core.ops import invalid
 import pytest 
 
-from src.transform import validate_order_payments
+from src.transform import validate_order_payments, check_payment_anomalies
 
 REQUIRED_COLUMNS = [
     "order_id", 
@@ -163,3 +164,48 @@ def test_validate_order_payments_allows_not_defined_type(valid_order_payments_df
     df_valid.loc[2, "payment_type"] = "not_defined"
 
     assert validate_order_payments(df_valid) is None
+
+def test_check_payment_anomalies_zero_payment_value(
+    valid_order_payments_df
+):
+    df = valid_order_payments_df.copy()
+
+    df.loc[2, "payment_value"] = 0
+
+    result = check_payment_anomalies(df)
+
+    assert result["zero_payment_value"].tolist() == [False, False, True, False]
+
+def test_check_payment_anomalies_zero_installments(
+    valid_order_payments_df
+):
+
+    df = valid_order_payments_df.copy()
+
+    df.loc[0, "payment_installments"] = 0
+
+    result = check_payment_anomalies(df)
+
+    assert result["zero_installments"].tolist() == [True, False, False, False]
+
+def test_check_payment_anomalies_undefined_payment_type(
+    valid_order_payments_df
+):
+    df = valid_order_payments_df.copy()
+
+    df.loc[0, "payment_type"] = "not_defined"
+    result = check_payment_anomalies(df)
+
+    assert result["undefined_payment_type"].tolist() == [True, False, False, False]
+
+def test_check_payment_anomalies_preserves_original(
+    valid_order_payments_df
+):
+
+    df = valid_order_payments_df.copy()
+
+    df_before = df.copy()
+
+    check_payment_anomalies(df)
+
+    pd.testing.assert_frame_equal(df_before, df)

@@ -249,3 +249,12 @@ def validate_order_payments(df: pd.DataFrame) -> None:
    
     if (~df["payment_type"].isin(valid_payment_types)).any():
         raise ValueError("Invalid payment_type")
+
+def check_payment_anomalies(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+
+    df["zero_payment_value"] = df["payment_value"] == 0
+    df["zero_installments"] = df["payment_installments"] == 0
+    df["undefined_payment_type"] = df["payment_type"] == "not_defined"
+
+    return df

@@ -1,4 +1,6 @@
+from numpy import require
 import pandas as pd
+import numpy as np 
 
 def transform_customers(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
@@ -175,3 +177,75 @@ def validate_order_items(df: pd.DataFrame) -> None:
     
     if (df["freight_value"] < 0).any():
         raise ValueError("Invalid freight_value")
+
+
+def validate_order_payments(df: pd.DataFrame) -> None:
+
+    required_columns = [
+        "order_id",
+        "payment_sequential",
+        "payment_type",
+        "payment_installments",
+        "payment_value"
+    ]
+
+    valid_payment_types = [
+        "credit_card",
+        "debit_card",
+        "boleto",
+        "voucher",
+        "not_defined"
+    ]
+
+    numeric_columns = [
+        "payment_sequential",
+        "payment_installments",
+        "payment_value"
+    ]
+
+    
+    for col in required_columns:
+        if col not in df.columns:
+            raise ValueError(f"Missing required column: {col}")
+
+        if df[col].isna().any():
+            raise ValueError(f"Missing values in {col}")
+
+    
+    for col in numeric_columns:
+        if (
+            not pd.api.types.is_numeric_dtype(df[col])
+            or pd.api.types.is_bool_dtype(df[col])
+            or pd.api.types.is_complex_dtype(df[col])
+        ):
+            raise ValueError(f"Invalid data type in {col}")
+
+        if not np.isfinite(df[col]).all():
+            raise ValueError(f"Non-finite values in {col}")
+
+    if df.duplicated(
+        subset=["order_id", "payment_sequential"]
+    ).any():
+        raise ValueError("Duplicate composite key")
+
+    
+    if (
+        (df["payment_sequential"] <= 0)
+        | (df["payment_sequential"] % 1 != 0)
+    ).any():
+        raise ValueError("Invalid payment_sequential")
+
+    
+    if (
+        (df["payment_installments"] < 0)
+        | (df["payment_installments"] % 1 != 0)
+    ).any():
+        raise ValueError("Invalid payment_installments")
+
+   
+    if (df["payment_value"] < 0).any():
+        raise ValueError("Invalid payment_value")
+
+   
+    if (~df["payment_type"].isin(valid_payment_types)).any():
+        raise ValueError("Invalid payment_type")

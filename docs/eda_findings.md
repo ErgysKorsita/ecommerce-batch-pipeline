@@ -134,6 +134,33 @@ The main Silver-layer work includes:
 
 **Verification:** The original findings contain two different maximum payment values (R$13,663.08 and R$13,664.08). Confirm the correct value in the notebook.
 
+
+**Silver-Layer Verification:**
+- Successfully processed all 103,886 payment records.
+- All five original columns have the expected data types.
+- No explicit data type transformations were required.
+- Composite key (`order_id`, `payment_sequential`) is unique.
+- All required-column, numerical and payment-type validation checks passed.
+- All payment records reference existing orders.
+
+**Confirmed Payment Anomalies:**
+
+| Anomaly | Records | Handling |
+|---|---:|---|
+| Zero payment value | 9 | Preserved and flagged |
+| Zero installments | 2 | Preserved and flagged |
+| Undefined payment type | 3 | Preserved and flagged |
+
+**Silver-Layer Decisions:**
+- Preserve all original payment records.
+- Distinguish hard validation failures from nonfatal anomalies.
+- Add three boolean data quality flags:
+  - `zero_payment_value`
+  - `zero_installments`
+  - `undefined_payment_type`
+- Defer detailed payment behavior analysis and order-level financial reconciliation to the Gold layer.
+- Successfully generate `order_payments.parquet` with 103,886 rows and 8 columns.
+
 ### 7. Order Reviews
 
 **Baseline:**
@@ -183,33 +210,42 @@ The main Silver-layer work includes:
 
 ## Silver-Layer Action Checklist
 
+
+## Silver-Layer Action Checklist
+
 - [x] **Data types:** Convert Orders date columns to timestamps.
 - [x] **Data types:** Convert Order Items shipping deadlines to timestamps.
+- [x] **Data types:** Verify Order Payments data types.
 - [ ] **Data types:** Convert Reviews date columns to timestamps.
 - [x] **ZIP prefixes:** Preserve five-character strings in Customers.
 - [ ] **ZIP prefixes:** Preserve five-character strings in Sellers and Geolocation.
 - [ ] **Schema:** Correct the two misspelled `*_lenght` product column names.
 - [x] **Keys:** Validate Order Items composite keys.
+- [x] **Keys:** Validate Order Payments composite keys.
 - [x] **Relationships:** Validate Order Items references against Orders.
+- [x] **Relationships:** Validate Order Payments references against Orders.
 - [ ] **Relationships:** Validate Order Items references against Products and Sellers.
 - [ ] **Relationships:** Validate remaining foreign key relationships.
 - [ ] **Reviews:** Investigate repeated review identifiers.
 - [ ] **Geolocation:** Create a unique ZIP-prefix lookup and investigate 42 out-of-bounds coordinates.
 - [x] **Missing data:** Investigate missing order timestamps.
 - [ ] **Missing data:** Investigate missing product attributes.
-- [ ] **Payments:** Investigate undefined payment types, zero values, unusual payment sequences, and order-level totals.
+- [x] **Payments:** Validate payment sequences, installments, values and payment types.
+- [x] **Payments:** Detect and flag zero-value payments, zero installments and undefined payment types.
 - [ ] **Categories:** Handle the two missing category translations.
 - [x] **Business anomalies:** Investigate Orders chronological inconsistencies.
 - [x] **Business anomalies:** Investigate Order Items shipping deadline chronology.
-- [ ] **Business anomalies:** Investigate unusual freight charges and remaining monetary outliers.
 - [ ] **Verification:** Confirm the freight-outlier count and maximum payment value against the EDA notebook.
 - [x] **Silver output:** Generate and verify `customers.parquet`.
 - [x] **Silver output:** Generate and verify `orders.parquet`.
 - [x] **Silver output:** Generate and verify `order_items.parquet`.
+- [x] **Silver output:** Generate and verify `order_payments.parquet`.
 
 ---
 
----
+
+## Deferred Analytics
+
 
 ## Deferred Analytics
 
@@ -219,6 +255,16 @@ The following topics are reserved for downstream analysis rather than automatic 
 - Customer review scores and satisfaction.
 - Freight-to-price ratios.
 - Relationships between shipping costs, product dimensions, and geography.
-- Payment patterns and order-level financial analysis.
+- Unusual freight charges and statistical monetary outliers.
+- Payment method preferences and installment behavior.
+- Detailed investigation of zero-value payments and undefined payment types.
+- Payment sequence irregularities.
+- Voucher usage and payment method combinations.
+- Order-level financial reconciliation between payments and order items.
 
-The EDA notebook remains the reproducible source for detailed checks, distributions, and exploratory calculations.
+The EDA notebook remains the reproducible source for detailed checks,
+distributions, and exploratory calculations.
+
+The data quality analysis notebook documents validation results and
+anomaly detection during the Bronze-to-Silver transformation process.
+

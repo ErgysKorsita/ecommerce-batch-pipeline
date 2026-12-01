@@ -183,9 +183,96 @@ To be defined.
 
 To be defined.
 
-### 6. Payments
 
-To be defined.
+### 6. Order Payments
+
+| Issue | Planned Action | Status |
+|---|---|---|
+| Data types | Verify expected data types without unnecessary conversions | Implemented |
+| Required columns | Validate presence of all required columns | Implemented |
+| Missing values | Reject missing values in required columns | Implemented |
+| Composite key | Validate uniqueness of (`order_id`, `payment_sequential`) | Implemented |
+| Numerical data types | Reject non-numeric, boolean and complex values | Implemented |
+| Non-finite values | Reject infinite numerical values | Implemented |
+| Payment sequences | Validate positive integer values | Implemented |
+| Payment installments | Validate non-negative integer values | Implemented |
+| Payment values | Reject negative values; preserve zero values | Implemented |
+| Payment types | Validate against recognized source categories | Implemented |
+| Order references | Validate referential integrity against Silver Orders | Implemented |
+| Zero-value payments | Preserve and flag affected records | Implemented |
+| Zero installments | Preserve and flag affected records | Implemented |
+| Undefined payment types | Preserve and flag affected records | Implemented |
+| Statistical outliers | Preserve unless confirmed as data errors | Implemented |
+| Unusual payment sequences | Investigate if required for downstream analytics | Deferred |
+| Order-level financial reconciliation | Compare aggregated payments and order items | Deferred |
+
+**Implementation Progress**
+- Data type verification: Passed
+- Explicit data type transformation: Not required
+- Single-table validation: Implemented
+- Payment anomaly detection: Implemented
+- Referential integrity validation: Implemented
+- Unit tests: Passing
+- Silver Parquet output: Generated
+- Pipeline execution: Successful
+- Manual validation against source data: Passed
+- Automated end-to-end integration test: Pending
+
+**Data Quality Findings**
+
+A total of 103,886 payment records were processed.
+
+**Schema and Validation**
+- All five original columns have the expected data types.
+- No explicit data type conversions were necessary.
+- No missing values were detected in required columns.
+- No duplicate composite keys were detected.
+- All numerical validation checks passed.
+- All payment types belong to the recognized source categories.
+
+**Referential Integrity**
+- All payment records reference existing orders.
+- No unmatched order identifiers were detected.
+- Multiple payment records per order are preserved as expected.
+
+**Payment Anomalies**
+
+| Anomaly | Affected Records | Percentage |
+|---|---:|---:|
+| Zero payment value | 9 | 0.0087% |
+| Zero installments | 2 | 0.0019% |
+| Undefined payment type | 3 | 0.0029% |
+
+Individual anomaly counts may overlap because a payment record
+can satisfy multiple anomaly conditions.
+
+**Cleaning Decisions**
+- Preserve all records with nonfatal payment anomalies.
+- Flag zero-value payments using `zero_payment_value`.
+- Flag zero installments using `zero_installments`.
+- Flag undefined payment types using `undefined_payment_type`.
+- Preserve original payment values and payment categories.
+- Do not impute or modify unusual payment values without supporting evidence.
+- Preserve statistical outliers unless confirmed as data errors.
+- Defer payment behavior analysis and financial reconciliation to the Gold layer.
+- Aggregate payments and order items separately before comparing order-level totals to prevent many-to-many join inflation.
+
+**Pipeline Dependencies**
+- Bronze: `olist_order_payments_dataset.csv`
+- Silver: `orders.parquet`
+- The Orders pipeline must execute before the Order Payments pipeline.
+
+**Silver Output**
+- File: `data/silver/order_payments.parquet`
+- Records: 103,886
+- Columns: 8
+- Duplicate composite keys: 0
+- Unmatched order references: 0
+- Quality flag data type: Boolean
+- Records removed: 0
+
+---
+
 
 ### 7. Reviews
 

@@ -13,6 +13,8 @@ from src.transform import (
     validate_order_items,
     validate_order_payments,
     validate_orders,
+    transform_products, 
+    validate_products
 )
 from src.validation import (
     check_shipping_deadline_chronology,
@@ -91,6 +93,15 @@ def run_order_items_pipeline() -> None:
         parent_key="order_id",
     )
 
+    products_df = pd.read_parquet("data/silver/products.parquet")
+
+    validate_referential_integrity(
+        child_df=df_silver,
+        parent_df=products_df,
+        child_key="product_id",
+        parent_key="product_id",
+    )
+
     # Data quality checks
     df_silver = check_shipping_deadline_chronology(
         order_items_df=df_silver, orders_df=orders_df
@@ -112,8 +123,6 @@ def run_order_payments_pipeline() -> None:
     silver_path = Path("data/silver/order_payments.parquet")
 
     # Extract
-
-
     df = extract_csv(bronze_path)
 
     # Validate
@@ -135,8 +144,31 @@ def run_order_payments_pipeline() -> None:
 
     print(f"Order Payments pipeline completed: {len(df_silver)} rows processed.")
 
+def run_products_pipeline() -> None:
+
+    bronze_path = Path("data/bronze/ecommerce_Brazil_dataset/olist_products_dataset.csv")
+
+    silver_path = Path("data/silver/products.parquet")
+
+    # Extract 
+    df = extract_csv(bronze_path)
+
+    # Transform 
+
+    df_silver = transform_products(df)
+
+    # Validate
+    validate_products(df_silver)
+
+    # Load
+    load_to_parquet(df_silver, silver_path)
+
+    print(f"Products pipeline completed: {len(df_silver):,} rows processed.")
+
 if __name__ == "__main__":
     run_customers_pipeline()
     run_orders_pipeline()
+    run_products_pipeline()
     run_order_items_pipeline()
     run_order_payments_pipeline()
+    

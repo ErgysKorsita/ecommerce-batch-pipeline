@@ -177,7 +177,9 @@ A total of 112,650 order item records were processed.
 
 ### 4. Products
 
-To be defined.
+- Rename `product_name_lenght` and `product_description_lenght` to use `length` in Silver. Implemented and unit-tested.
+- Keep all product rows and preserve missing descriptive attributes and physical measurements as nulls. The notebook check found 611 affected products, including one missing all eight fields.
+- Validate that `product_id` is present, non-null, and unique. Pending.
 
 ### 5. Sellers
 

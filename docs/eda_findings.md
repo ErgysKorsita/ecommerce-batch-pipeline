@@ -68,6 +68,12 @@ The main Silver-layer work includes:
 - **2** missing values in each of weight, length, height, and width.
 - Investigate whether missing attributes occur in the same product records.
 
+**Silver verification**
+
+- All 32,951 Products rows passed `product_id` validation.
+- 609 products are missing all four descriptive fields only, 1 is missing all four physical measurements only, and 1 is missing all eight fields. Silver preserved all 611 affected rows and their nulls.
+- All 112,650 Order Items rows passed the `product_id` reference check against Silver Products.
+
 ### 4. Sellers
 
 **Baseline:**

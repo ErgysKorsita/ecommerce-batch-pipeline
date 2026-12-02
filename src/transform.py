@@ -258,3 +258,22 @@ def check_payment_anomalies(df: pd.DataFrame) -> pd.DataFrame:
     df["undefined_payment_type"] = df["payment_type"] == "not_defined"
 
     return df
+
+def transform_products(df: pd.DataFrame) -> pd.DataFrame:
+    return df.rename(columns={
+        "product_name_lenght": "product_name_length", 
+        "product_description_lenght": "product_description_length"
+        })
+
+def validate_products(df: pd.DataFrame) -> None:
+    if "product_id" not in df.columns:
+        raise ValueError("Missing required column: product_id")
+
+    product_ids = df["product_id"]
+
+    if product_ids.isna().any():
+        raise ValueError("Missing values in product_id")
+
+    if product_ids.duplicated().any():
+        raise ValueError("Duplicate product_id values found")
+    

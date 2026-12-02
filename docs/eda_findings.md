@@ -210,9 +210,6 @@ The main Silver-layer work includes:
 
 ## Silver-Layer Action Checklist
 
-
-## Silver-Layer Action Checklist
-
 - [x] **Data types:** Convert Orders date columns to timestamps.
 - [x] **Data types:** Convert Order Items shipping deadlines to timestamps.
 - [x] **Data types:** Verify Order Payments data types.

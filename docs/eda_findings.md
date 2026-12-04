@@ -86,6 +86,25 @@ The main Silver-layer work includes:
 - Seller ZIP prefixes may have lost leading zeros.
 - Verify the raw values and preserve ZIP prefixes as five-character strings.
 
+
+**Silver-Layer Verification:**
+
+- Successfully processed all 3,095 seller records.
+- Identified 1,027 four-digit ZIP prefixes (33.18%) and 2,068 five-digit ZIP prefixes (66.82%).
+- Normalized all ZIP prefixes to five-character strings, preserving leading zeros.
+- All seller identifiers passed uniqueness and non-null validation.
+- No missing values were detected across the dataset.
+- All 112,650 Order Items records passed the `seller_id` reference check against Silver Sellers.
+
+**Silver-Layer Decisions:**
+
+- Preserve all original seller records.
+- Store ZIP prefixes as five-character strings.
+- Enforce seller identifier uniqueness and completeness.
+- Validate seller referential integrity before loading Order Items into Silver.
+- Successfully generate `sellers.parquet` with 3,095 rows and 4 columns.
+
+
 ### 5. Order Items
 
 **Baseline:**
@@ -221,13 +240,14 @@ The main Silver-layer work includes:
 - [x] **Data types:** Verify Order Payments data types.
 - [ ] **Data types:** Convert Reviews date columns to timestamps.
 - [x] **ZIP prefixes:** Preserve five-character strings in Customers.
-- [ ] **ZIP prefixes:** Preserve five-character strings in Sellers and Geolocation.
+- [x] **ZIP prefixes:** Preserve five-character strings in Sellers.
+- [ ] **ZIP prefixes:** Preserve five-character strings in Geolocation.
 - [ ] **Schema:** Correct the two misspelled `*_lenght` product column names.
 - [x] **Keys:** Validate Order Items composite keys.
 - [x] **Keys:** Validate Order Payments composite keys.
 - [x] **Relationships:** Validate Order Items references against Orders.
 - [x] **Relationships:** Validate Order Payments references against Orders.
-- [ ] **Relationships:** Validate Order Items references against Products and Sellers.
+- [x] **Relationships:** Validate Order Items references against Products and Sellers.
 - [ ] **Relationships:** Validate remaining foreign key relationships.
 - [ ] **Reviews:** Investigate repeated review identifiers.
 - [ ] **Geolocation:** Create a unique ZIP-prefix lookup and investigate 42 out-of-bounds coordinates.
@@ -243,6 +263,7 @@ The main Silver-layer work includes:
 - [x] **Silver output:** Generate and verify `orders.parquet`.
 - [x] **Silver output:** Generate and verify `order_items.parquet`.
 - [x] **Silver output:** Generate and verify `order_payments.parquet`.
+- [x] **Silver output:** Generate and verify `sellers.parquet`.
 
 ---
 

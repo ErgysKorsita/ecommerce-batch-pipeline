@@ -276,4 +276,30 @@ def validate_products(df: pd.DataFrame) -> None:
 
     if product_ids.duplicated().any():
         raise ValueError("Duplicate product_id values found")
+
+def transform_sellers(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
     
+    df["seller_zip_code_prefix"] = (
+        df["seller_zip_code_prefix"]
+        .astype("string")
+        .str.zfill(5)
+    )
+
+    return df
+
+def validate_sellers(df: pd.DataFrame) -> None:
+    if "seller_id" not in df.columns:
+        raise ValueError("Missing required column: seller_id")
+
+    seller_ids = df["seller_id"]
+
+    if seller_ids.isna().any():
+        raise ValueError("Missing values in seller_id")
+
+    if seller_ids.duplicated().any():
+        raise ValueError("Duplicate seller_id values found")
+
+    # Checking for missing values in the whole DataFrame
+    if df.isna().any().any():
+        raise ValueError("Missing values in the sellers table found")

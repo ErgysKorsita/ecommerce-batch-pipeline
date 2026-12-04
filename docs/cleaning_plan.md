@@ -101,7 +101,8 @@ A total of 99,441 orders were processed.
 | Product prices | Reject zero and negative prices | Implemented |
 | Freight values | Reject negative freight values; allow zero | Implemented |
 | Order references | Validate referential integrity against Silver Orders | Implemented |
-| Product and seller references | Validate against Silver Products and Sellers | Pending |
+| Product references | Validate `product_id` against Silver Products | Implemented |
+| Seller references | Validate `seller_id` against Silver Sellers | Implemented |
 | Shipping deadline chronology | Check deadlines against purchase and approval timestamps | Implemented |
 | Quality flags | Add `shipping_deadline_issue` | Implemented |
 | Statistical outliers | Preserve unless confirmed as data errors | Implemented |
@@ -177,13 +178,48 @@ A total of 112,650 order item records were processed.
 
 ### 4. Products
 
-- Rename `product_name_lenght` and `product_description_lenght` to use `length` in Silver. Implemented and unit-tested.
-- Keep all product rows and preserve missing descriptive attributes and physical measurements as nulls. The notebook check found 611 affected products, including one missing all eight fields.
-- Validate that `product_id` is present, non-null, and unique. Pending.
+| Item | Silver decision | Status |
+|---|---|---|
+| Misspelled column names | Rename `product_name_lenght` and `product_description_lenght` to `product_name_length` and `product_description_length` | Implemented |
+| Product identifier | Require `product_id` to be present, non-null, and unique | Implemented |
+| Missing attributes | Keep product rows and preserve missing descriptive attributes and physical measurements as nulls | Verified |
+| Silver output | Write 32,951 rows to `data/silver/products.parquet` | Verified |
+
 
 ### 5. Sellers
 
-To be defined.
+| Issue | Planned Action | Status |
+|---|---|---|
+| ZIP code prefixes | Preserve as five-character strings with leading zeros | Implemented |
+| Seller identifiers | Validate presence, uniqueness and absence of nulls in `seller_id` | Implemented |
+| Missing values | Validate absence of nulls across the dataset | Implemented |
+| Seller references | Validate Order Items references against Silver Sellers | Implemented |
+
+**Implementation Progress**
+- Transformation: Implemented
+- Validation: Implemented
+- Unit tests: 9 passed
+- Silver Parquet output: Generated
+- Pipeline execution: Successful
+- Manual referential integrity verification: Passed
+
+**Data Quality Findings**
+- Total seller records: 3,095
+- Original five-digit ZIP prefixes: 2,068 (66.82%)
+- Original four-digit ZIP prefixes: 1,027 (33.18%)
+- ZIP prefixes after transformation: All 3,095 contain five characters.
+- Unmatched seller references in Order Items: 0
+- Records removed: 0
+
+**Pipeline Dependencies**
+- Bronze: `olist_sellers_dataset.csv`
+- The Sellers pipeline must execute before the Order Items pipeline.
+
+**Silver Output**
+- File: `data/silver/sellers.parquet`
+- Records: 3,095
+- Columns: 4
+
 
 
 ### 6. Order Payments

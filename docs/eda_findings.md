@@ -200,6 +200,28 @@ The main Silver-layer work includes:
 - Investigate identifier repetition and join cardinality before aggregating reviews.
 - Convert `review_creation_date` and `review_answer_timestamp` to timestamps in Silver.
 
+**Silver-Layer Verification:**
+- Successfully processed all 99,224 review records.
+- Identified 814 repeated `review_id` occurrences beyond their first occurrence.
+- Repeated review identifiers can reference different orders.
+- Composite key (`review_id`, `order_id`) is unique.
+- All required-column, identifier and review score validation checks passed.
+- Successfully converted both timestamp columns to datetime using explicit ISO8601 parsing.
+- No invalid or missing timestamps were detected.
+- No chronological inconsistencies were detected.
+- All 99,224 review records passed the `order_id` reference check against Silver Orders.
+
+**Silver-Layer Decisions:**
+- Preserve all original review records.
+- Use (`review_id`, `order_id`) as the composite key.
+- Preserve missing review titles and messages without imputation.
+- Enforce integer review scores between 1 and 5.
+- Add the boolean data quality flag `review_chronology_issue`.
+- Preserve and flag records with potential nonfatal chronology issues.
+- Account for multiple reviews per order during downstream joins and aggregations.
+- Defer customer satisfaction and review score analysis to the Gold layer.
+- Successfully generate `order_reviews.parquet` with 99,224 rows and 8 columns.
+
 ### 8. Geolocation
 
 **Baseline:**
@@ -238,21 +260,26 @@ The main Silver-layer work includes:
 - [x] **Data types:** Convert Orders date columns to timestamps.
 - [x] **Data types:** Convert Order Items shipping deadlines to timestamps.
 - [x] **Data types:** Verify Order Payments data types.
-- [ ] **Data types:** Convert Reviews date columns to timestamps.
+- [x] **Data types:** Convert Reviews date columns to timestamps.
 - [x] **ZIP prefixes:** Preserve five-character strings in Customers.
 - [x] **ZIP prefixes:** Preserve five-character strings in Sellers.
 - [ ] **ZIP prefixes:** Preserve five-character strings in Geolocation.
-- [ ] **Schema:** Correct the two misspelled `*_lenght` product column names.
+- [x] **Schema:** Correct the two misspelled `*_lenght` product column names.
 - [x] **Keys:** Validate Order Items composite keys.
 - [x] **Keys:** Validate Order Payments composite keys.
+- [x] **Keys:** Validate Order Reviews composite keys.
 - [x] **Relationships:** Validate Order Items references against Orders.
 - [x] **Relationships:** Validate Order Payments references against Orders.
 - [x] **Relationships:** Validate Order Items references against Products and Sellers.
+- [x] **Relationships:** Validate Order Reviews references against Orders.
 - [ ] **Relationships:** Validate remaining foreign key relationships.
-- [ ] **Reviews:** Investigate repeated review identifiers.
+- [x] **Reviews:** Investigate repeated review identifiers.
+- [x] **Reviews:** Validate review scores and required timestamps.
+- [x] **Reviews:** Preserve missing optional review comments.
+- [x] **Reviews:** Implement review chronology checks.
 - [ ] **Geolocation:** Create a unique ZIP-prefix lookup and investigate 42 out-of-bounds coordinates.
 - [x] **Missing data:** Investigate missing order timestamps.
-- [ ] **Missing data:** Investigate missing product attributes.
+- [x] **Missing data:** Investigate missing product attributes.
 - [x] **Payments:** Validate payment sequences, installments, values and payment types.
 - [x] **Payments:** Detect and flag zero-value payments, zero installments and undefined payment types.
 - [ ] **Categories:** Handle the two missing category translations.
@@ -261,14 +288,16 @@ The main Silver-layer work includes:
 - [ ] **Verification:** Confirm the freight-outlier count and maximum payment value against the EDA notebook.
 - [x] **Silver output:** Generate and verify `customers.parquet`.
 - [x] **Silver output:** Generate and verify `orders.parquet`.
+- [x] **Silver output:** Generate and verify `products.parquet`.
 - [x] **Silver output:** Generate and verify `order_items.parquet`.
 - [x] **Silver output:** Generate and verify `order_payments.parquet`.
 - [x] **Silver output:** Generate and verify `sellers.parquet`.
+- [x] **Silver output:** Generate and verify `order_reviews.parquet`.
+- [ ] **Silver output:** Generate and verify the category translation dataset.
+- [ ] **Silver output:** Generate and verify the geolocation dataset.
 
 ---
 
-
-## Deferred Analytics
 
 
 ## Deferred Analytics

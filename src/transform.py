@@ -1,6 +1,9 @@
+from multiprocessing import Value
 from numpy import require
 import pandas as pd
-import numpy as np 
+import numpy as np
+from pandas.core import missing
+from sqlalchemy import column 
 
 def transform_customers(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
@@ -265,6 +268,7 @@ def transform_products(df: pd.DataFrame) -> pd.DataFrame:
         "product_description_lenght": "product_description_length"
         })
 
+
 def validate_products(df: pd.DataFrame) -> None:
     if "product_id" not in df.columns:
         raise ValueError("Missing required column: product_id")
@@ -303,3 +307,95 @@ def validate_sellers(df: pd.DataFrame) -> None:
     # Checking for missing values in the whole DataFrame
     if df.isna().any().any():
         raise ValueError("Missing values in the sellers table found")
+
+def transform_order_reviews(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+
+    timestamp_columns = [
+        "review_creation_date", 
+        "review_answer_timestamp"
+    ]
+
+    for col in timestamp_columns:
+        missing_before = df[col].isna().sum()
+
+        df[col] = pd.to_datetime(
+            df[col],
+            format="ISO8601",
+            errors="coerce"
+        )
+
+        missing_after = df[col].isna().sum()
+
+        invalid_dates = missing_after - missing_before
+
+        if invalid_dates > 0:
+            raise ValueError(
+                f"Column {col}: {invalid_dates} invalid dates found"
+            )
+
+    return df
+
+
+def validate_order_reviews(df: pd.DataFrame) -> None:
+
+    required_columns = [
+        "review_id", 
+        "order_id", 
+        "review_score", 
+        "review_comment_title", 
+        "review_comment_message", 
+        "review_creation_date", 
+        "review_answer_timestamp"
+    ]
+
+    missing_columns = set(required_columns) - set(df.columns)
+
+    if missing_columns:
+        raise ValueError(f"Missing required columns: {missing_columns}")
+
+    identifier_columns = ["review_id", "order_id"]
+
+    if df[identifier_columns].isna().any().any():
+        raise ValueError("Missing review identifiers")
+
+    if df[identifier_columns].duplicated().any():
+        raise ValueError("Duplicate Composite key")
+
+    if df["review_score"].isna().any():
+        raise ValueError("Missing review score.")
+
+    if (
+        not pd.api.types.is_numeric_dtype(df["review_score"])
+        or pd.api.types.is_bool_dtype(df["review_score"])
+        or pd.api.types.is_complex_dtype(df["review_score"])
+    ):
+        raise ValueError("Review score must be numeric")
+
+    if (df["review_score"] % 1 != 0).any():
+        raise ValueError("Review score must be integers")
+
+    if (~df["review_score"].between(1, 5)).any():
+        raise ValueError("Review score must be between 1 and 5")
+
+    timestamp_columns = [
+        "review_creation_date", 
+        "review_answer_timestamp"
+    ]
+
+    if df[timestamp_columns].isna().any().any():
+        raise ValueError("Missing review timestamps")
+
+    for col in timestamp_columns:
+        if not pd.api.types.is_datetime64_any_dtype(df[col]):
+            raise ValueError(f"Column {col} must be datetime")
+
+
+def check_review_chronology(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+
+    df["review_chronology_issue"] = (
+        df["review_answer_timestamp"] < df["review_creation_date"]
+    )
+
+    return df

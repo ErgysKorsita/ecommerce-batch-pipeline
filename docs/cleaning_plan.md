@@ -312,9 +312,90 @@ can satisfy multiple anomaly conditions.
 ---
 
 
-### 7. Reviews
+### 7. Order Reviews
 
-To be defined.
+| Issue | Planned Action | Status |
+|---|---|---|
+| Date columns stored as strings | Convert `review_creation_date` and `review_answer_timestamp` to datetime | Implemented |
+| Invalid timestamps | Use explicit ISO8601 parsing and detect conversion failures | Implemented |
+| Required columns | Validate presence of all seven original columns | Implemented |
+| Review identifiers | Validate absence of nulls in `review_id` and `order_id` | Implemented |
+| Repeated review identifiers | Preserve repeated `review_id` values associated with different orders | Implemented |
+| Composite key | Validate uniqueness of (`review_id`, `order_id`) | Implemented |
+| Missing review comments | Preserve missing titles and messages as expected nulls | Implemented |
+| Review scores | Validate non-null numeric integer values between 1 and 5 | Implemented |
+| Missing timestamps | Reject missing review creation and answer timestamps | Implemented |
+| Timestamp data types | Validate datetime data types after transformation | Implemented |
+| Review chronology | Detect answers occurring before review creation | Implemented |
+| Quality flags | Add `review_chronology_issue` | Implemented |
+| Order references | Validate referential integrity against Silver Orders | Implemented |
+
+**Implementation Progress**
+- Transformation: Implemented
+- Single-table validation: Implemented
+- Chronology checks: Implemented
+- Referential integrity validation: Implemented
+- Unit tests: 28 passed
+- Silver Parquet output: Generated
+- Pipeline execution: Successful
+- Manual data quality verification: Passed
+- Automated end-to-end integration test: Pending
+
+**Data Quality Findings**
+
+A total of 99,224 review records were processed.
+
+**Identifiers and Composite Key**
+- 814 repeated `review_id` occurrences beyond their first occurrence were detected.
+- Repeated review identifiers can be associated with different orders.
+- No duplicate composite keys (`review_id`, `order_id`) were detected.
+- Neither identifier is required to be individually unique.
+- No records were removed based on repeated identifiers.
+
+**Schema and Validation**
+- All seven required columns are present.
+- Missing review titles and messages are expected.
+- No missing values were detected in required non-null columns.
+- All review scores satisfy the expected integer range of 1–5.
+- Both timestamp columns were successfully converted to datetime.
+- No timestamp parsing failures were detected.
+
+**Review Chronology**
+- No review answers occur before their creation timestamps.
+- All 99,224 records have `review_chronology_issue = False`.
+- The chronology flag is retained to support future data quality monitoring.
+
+**Referential Integrity**
+- All review records reference existing orders.
+- No unmatched order identifiers were detected.
+
+**Cleaning Decisions**
+- Preserve all original review records.
+- Use (`review_id`, `order_id`) as the composite key.
+- Preserve missing review titles and messages without imputation.
+- Reject invalid review scores and missing required identifiers.
+- Use explicit ISO8601 timestamp parsing to ensure consistent conversion.
+- Flag nonfatal chronological inconsistencies instead of removing records.
+- Defer customer satisfaction and review score analysis to the Gold layer.
+- Account for multiple reviews per order when performing downstream joins and aggregations.
+
+**Pipeline Dependencies**
+- Bronze: `olist_order_reviews_dataset.csv`
+- Silver: `orders.parquet`
+- The Orders pipeline must execute before the Order Reviews pipeline.
+
+**Silver Output**
+- File: `data/silver/order_reviews.parquet`
+- Records: 99,224
+- Columns: 8
+- Duplicate composite keys: 0
+- Unmatched order references: 0
+- Records with detected chronology issues: 0
+- Records without detected chronology issues: 99,224
+- Quality flag data type: Boolean
+- Records removed: 0
+
+---
 
 ### 8. Geolocation
 

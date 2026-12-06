@@ -403,4 +403,33 @@ To be defined.
 
 ### 9. Category Translations
 
-To be defined.
+| Data Quality Rule | Cleaning Strategy | Status |
+|---|---|---|
+| Required columns | Validate both category name columns | Implemented |
+| Missing values | Reject missing Portuguese or English category names | Implemented |
+| Primary key uniqueness | Reject duplicate Portuguese category names | Implemented |
+| Data types | Ensure both columns contain strings | Implemented |
+| Missing translation coverage | Preserve Portuguese category names as a fallback in the Gold layer | Deferred to Gold |
+
+#### Processing Strategy
+
+- No transformations required.
+- Preserve all 71 original translation records.
+- Validate the dataset before loading it into Silver.
+- Store the validated dataset in Parquet format.
+
+#### Missing Translation Strategy
+
+Two Portuguese categories have no corresponding English translation,
+affecting 13 products.
+
+Use a LEFT JOIN when enriching products in the Gold layer.
+If an English translation is unavailable, retain the original
+Portuguese category name.
+
+This prevents product records from being lost during enrichment
+and avoids introducing manually maintained translations.
+
+**Silver output:** `data/silver/category_translation.parquet`
+
+**Status:** Silver pipeline implemented and tested.

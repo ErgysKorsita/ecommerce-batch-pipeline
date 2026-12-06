@@ -399,3 +399,25 @@ def check_review_chronology(df: pd.DataFrame) -> pd.DataFrame:
     )
 
     return df
+
+def validate_category_translation(df: pd.DataFrame) -> None:
+
+    required_columns = {
+        "product_category_name", 
+        "product_category_name_english"
+    }
+
+    missing_columns = required_columns - set(df.columns)
+
+    if missing_columns:
+        raise ValueError(f"Missing required columns: {missing_columns}")
+
+    if df[list[required_columns]].isna().any().any():
+        raise ValueError("Missing category translation values")
+
+    if df["product_category_name"].duplicated().any():
+        raise ValueError("Duplicate product category names")
+
+    for col in required_columns:
+        if not pd.api.types.is_string_dtype(df[col]):
+            raise ValueError(f"Column {col} must contain strings")

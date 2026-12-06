@@ -253,6 +253,38 @@ The main Silver-layer work includes:
 - Add translations or implement a fallback strategy.
 - Avoid inner joins that silently exclude products with missing translations.
 
+#### Translation Coverage Analysis
+
+A comparison between Silver Products and the category translation
+dataset identified two untranslated categories.
+
+| Category | Affected Products |
+|---|---:|
+| portateis_cozinha_e_preparadores_de_alimentos | 10 |
+| pc_gamer | 3 |
+| **Total** | **13** |
+
+- Total products: 32,951
+- Products with untranslated categories: 13
+- Percentage of total products affected: 0.039%
+- Products with missing category names were excluded from this analysis.
+
+#### Decision
+
+- Preserve the original translation dataset in Silver.
+- Use a LEFT JOIN during Gold layer enrichment.
+- Retain the Portuguese category name when an English translation
+  is unavailable.
+- Do not reject products because of incomplete translation coverage.
+
+#### Pipeline Validation Results
+
+- Records processed: 71
+- Records rejected: 0
+- Category Translation unit tests: 8 passed
+- Full project test suite: 161 passed
+- Silver Parquet output successfully generated.
+
 ---
 
 ## Silver-Layer Action Checklist
@@ -293,7 +325,7 @@ The main Silver-layer work includes:
 - [x] **Silver output:** Generate and verify `order_payments.parquet`.
 - [x] **Silver output:** Generate and verify `sellers.parquet`.
 - [x] **Silver output:** Generate and verify `order_reviews.parquet`.
-- [ ] **Silver output:** Generate and verify the category translation dataset.
+- [x] **Silver output:** Generate and verify the category translation dataset.
 - [ ] **Silver output:** Generate and verify the geolocation dataset.
 
 ---

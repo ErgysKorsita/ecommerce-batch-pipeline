@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from numpy import extract
 import pandas as pd
 
 from src.extract import extract_csv, extract_customers
@@ -22,6 +23,7 @@ from src.transform import (
     transform_order_reviews,
     validate_order_reviews,
     check_review_chronology,
+    validate_category_translation
 )
 from src.validation import (
     check_shipping_deadline_chronology,
@@ -233,7 +235,26 @@ def run_order_reviews_pipeline() -> None:
 
     print(f"Order reviews pipeline completed: {len(df_silver):,} rows processed.")
 
+def run_category_translation_pipeline() -> None:
 
+    bronze_path = (
+        "data/bronze/ecommerce_Brazil_dataset/"
+        "product_category_name_translation.csv"
+    )
+
+    silver_path = "data/silver/category_translation.parquet"
+
+    df = extract_csv(bronze_path)
+
+    validate_category_translation(df)
+
+    load_to_parquet(df, silver_path)
+
+    print(
+        f"Category Translation pipeline completed: "
+        f"{len(df):,} rows processed."
+    )
+    
 if __name__ == "__main__":
     run_customers_pipeline()
     run_orders_pipeline()
@@ -242,4 +263,5 @@ if __name__ == "__main__":
     run_order_items_pipeline()
     run_order_payments_pipeline()
     run_order_reviews_pipeline()
+    run_category_translation_pipeline()
     

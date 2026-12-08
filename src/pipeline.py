@@ -16,19 +16,23 @@ from src.transform import (
     validate_order_payments,
     validate_order_reviews,
     validate_orders,
-    transform_products, 
-    validate_products, 
-    transform_sellers, 
+    transform_products,
+    validate_products,
+    transform_sellers,
     validate_sellers,
     transform_order_reviews,
     validate_order_reviews,
     check_review_chronology,
-    validate_category_translation
+    validate_category_translation,
+    transform_geolocation,
+    validate_geolocation,
+    check_geolocation_anomalies,
 )
 from src.validation import (
     check_shipping_deadline_chronology,
     validate_referential_integrity,
 )
+
 
 def run_customers_pipeline() -> None:
     bronze_path = Path(
@@ -53,7 +57,8 @@ def run_customers_pipeline() -> None:
 
 
 def run_orders_pipeline() -> None:
-    bronze_path = Path("data/bronze/ecommerce_Brazil_dataset/olist_orders_dataset.csv")
+    bronze_path = Path(
+        "data/bronze/ecommerce_Brazil_dataset/olist_orders_dataset.csv")
 
     silver_path = Path("data/silver/orders.parquet")
 
@@ -112,14 +117,14 @@ def run_order_items_pipeline() -> None:
     )
 
     sellers_df = pd.read_parquet("data/silver/sellers.parquet")
-    
+
     validate_referential_integrity(
-        child_df = df_silver, 
-        parent_df = sellers_df, 
-        child_key = "seller_id", 
-        parent_key = "seller_id"
+        child_df=df_silver,
+        parent_df=sellers_df,
+        child_key="seller_id",
+        parent_key="seller_id"
     )
-    
+
     # Data quality checks
     df_silver = check_shipping_deadline_chronology(
         order_items_df=df_silver, orders_df=orders_df
@@ -160,18 +165,21 @@ def run_order_payments_pipeline() -> None:
     # Load
     load_to_parquet(df_silver, silver_path)
 
-    print(f"Order Payments pipeline completed: {len(df_silver)} rows processed.")
+    print(
+        f"Order Payments pipeline completed: {len(df_silver)} rows processed.")
+
 
 def run_products_pipeline() -> None:
 
-    bronze_path = Path("data/bronze/ecommerce_Brazil_dataset/olist_products_dataset.csv")
+    bronze_path = Path(
+        "data/bronze/ecommerce_Brazil_dataset/olist_products_dataset.csv")
 
     silver_path = Path("data/silver/products.parquet")
 
-    # Extract 
+    # Extract
     df = extract_csv(bronze_path)
 
-    # Transform 
+    # Transform
 
     df_silver = transform_products(df)
 
@@ -183,13 +191,15 @@ def run_products_pipeline() -> None:
 
     print(f"Products pipeline completed: {len(df_silver):,} rows processed.")
 
+
 def run_sellers_pipeline() -> None:
 
-    bronze_path = Path("data/bronze/ecommerce_Brazil_dataset/olist_sellers_dataset.csv")
+    bronze_path = Path(
+        "data/bronze/ecommerce_Brazil_dataset/olist_sellers_dataset.csv")
 
     silver_path = Path("data/silver/sellers.parquet")
 
-    # Extract 
+    # Extract
     df = extract_csv(bronze_path)
 
     # Transform
@@ -226,14 +236,16 @@ def run_order_reviews_pipeline() -> None:
     orders_df = pd.read_parquet(orders_path)
 
     validate_referential_integrity(
-    child_df=df_silver,
-    parent_df=orders_df,
-    child_key="order_id",
-    parent_key="order_id"
-)
+        child_df=df_silver,
+        parent_df=orders_df,
+        child_key="order_id",
+        parent_key="order_id"
+    )
     load_to_parquet(df_silver, silver_path)
 
-    print(f"Order reviews pipeline completed: {len(df_silver):,} rows processed.")
+    print(
+        f"Order reviews pipeline completed: {len(df_silver):,} rows processed.")
+
 
 def run_category_translation_pipeline() -> None:
 
@@ -254,7 +266,38 @@ def run_category_translation_pipeline() -> None:
         f"Category Translation pipeline completed: "
         f"{len(df):,} rows processed."
     )
-    
+
+
+def run_geolocation_pipeline() -> None:
+
+    bronze_path = (
+        "data/bronze/ecommerce_Brazil_dataset/"
+        "olist_geolocation_dataset.csv"
+    )
+
+    silver_path = "data/silver/geolocation.parquet"
+
+    # Extract
+    df = extract_csv(bronze_path)
+
+    # Transform
+    df_silver = transform_geolocation(df)
+
+    # Validate
+    validate_geolocation(df_silver)
+
+    # Detect anomalies
+    df_silver = check_geolocation_anomalies(df_silver)
+
+    # Load
+    load_to_parquet(df_silver, silver_path)
+
+    print(
+        f"Geolocation pipeline completed: "
+        f"{len(df_silver):,} rows processed."
+    )
+
+
 if __name__ == "__main__":
     run_customers_pipeline()
     run_orders_pipeline()
@@ -264,4 +307,4 @@ if __name__ == "__main__":
     run_order_payments_pipeline()
     run_order_reviews_pipeline()
     run_category_translation_pipeline()
-    
+    run_geolocation_pipeline()
